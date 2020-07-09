@@ -4,7 +4,9 @@
 //This function search for waves containing a name in all the folders of an experiment.
 //Then it finds ROIDataLoco files with Amp and AI and concatenates them.
 //Filter can change: now is size 20 and contrast 1, and only no NaNs.
+//It also process in batch all the folders with AnalysisVIPFlip() function.
 //Output: Concatenated wave named after the filters used.
+			//Average Loco of No Opto bit.
 
 
 Function GatherROIData()
@@ -16,7 +18,7 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:E2"
+    String FolderNameContains = "root:U"
     String WaveNameContains1 = "ROIData_oriLoco"
     Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
@@ -41,13 +43,20 @@ Function GatherROIData()
 	Deletepoints h, numDataFolders-h, ExperimentFolders
 	Sort/A=1 ExperimentFolders, ExperimentFolders
 	make/o/n=(0) AvgAINoOpto
+	make/o/n=(0) AvgAIOpto
 	
 //Loop through all the data folders to gather data
 	for(j=0; j<h; j+=1)
 		String Folder = ExperimentFolders[j]
 		DFREF testdfr = $Folder
+		
+		SetDataFolder Folder
+		//AnalysisVIPFlip()
+		SetDataFolder root:
+		
 		Variable numWaves = CountObjectsDFR(testdfr, 1)
-		Variable/g Year = str2num(Folder[6,9]), Month = str2num(Folder[10,11]), Day = str2num(Folder[12,13])
+		Variable/g Year = str2num(Folder[6,7]), Month = str2num(Folder[8,9]), Day = str2num(Folder[10,11])
+		Year += 2000
 		Variable ExpDate = date2secs(Year,Month,Day)
 		make/free/n=(0) NumberOriLoco
 		
@@ -59,24 +68,29 @@ Function GatherROIData()
 		if(strsearch(waveName1, WaveNameContains1, 0) == 0)
 			String CompletePathWave = Folder + waveName1
 			wave tempROIData = $CompletePathWave
-			make/free/n=(0) tempOriAINoLoco
+			make/free/n=(0) tempOriAINoOpto
+			make/free/n=(0) tempOriAIOpto
 			Variable Size = tempROIData[0][ColumnSize]
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if( Size == FilterSize && Contrast == FilterContrast && LED > FilterLED)
+			if( Size == FilterSize && Contrast == FilterContrast && LED > FilterLED)			//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				//Loop through all rows
 				for(l=0; l<ROIDataSize; l+=1)
 					
 					Variable AINoOpto = tempROIData[l][14]
+					Variable AIOpto = tempROIData[l][9]
 					
 					if(numtype(AINoOpto)!=2)
 						duplicate/free/r=(l)() tempROIData, tempROI
 						concatenate/np=0 {tempROI}, FilteredROIData
-						Redimension/N=(dimsize(tempOriAINoLoco, 0)+1) tempOriAINoLoco
-						tempOriAINoLoco[dimsize(tempOriAINoLoco,0)-1] = AINoOpto
+						
+						Redimension/N=(dimsize(tempOriAINoOpto, 0)+1) tempOriAINoOpto
+						tempOriAINoOpto[dimsize(tempOriAINoOpto,0)-1] = AINoOpto
+						Redimension/N=(dimsize(tempOriAIOpto, 0)+1) tempOriAIOpto
+						tempOriAIOpto[dimsize(tempOriAIOpto,0)-1] = AIOpto
 					endif
 				endfor
 			
@@ -84,11 +98,16 @@ Function GatherROIData()
 			variable NumOri =str2num(waveName1[strlen(WaveNameContains1),strlen(WaveName1)-1])
 			Redimension/N=(dimsize(NumberOriLoco, 0)+1) NumberOriLoco
 			NumberOriLoco[dimsize(NumberOriLoco,0)-1] = NumOri
-			Variable AINoOptoAvg = mean(tempOriAINoLoco)
+			Variable AINoOptoAvg = mean(tempOriAINoOpto)
 			Redimension/N=(dimsize(AvgAINoOpto, 0)+1) AvgAINoOpto
 			AvgAINoOpto[dimsize(AvgAINoOpto,0)-1] = AINoOptoAvg
 			
-			endif
+			Variable AIOptoAvg = mean(tempOriAIOpto)
+			Redimension/N=(dimsize(AvgAIOpto, 0)+1) AvgAIOpto
+			AvgAIOpto[dimsize(AvgAIOpto,0)-1] = AIOptoAvg
+			
+			
+			endif																										//Filter
 		endif
 		
 
@@ -115,11 +134,15 @@ Function GatherROIData()
 	endfor
 	
 //Save in a new folder and name file
+
+
 if(DataFolderExists("root:AllDataLoco") == 0)
 	NewDataFolder root:AllDataLoco
 endif
 MoveWave FilteredROIData, root:AllDataLoco:
 MoveWave LocoData, root:AllDataLoco:
+MoveWave AvgAIOpto, root:AllDataLoco:
+MoveWave AvgAINoOpto, root:AllDataLoco:
 String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
 Rename root:alldata:FilteredROIData, $Filename
 killvariables Day, Month, Year
