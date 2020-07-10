@@ -19,7 +19,7 @@ Function GatherROIData()
     
 //Name of folders and waves you want to find
     String FolderNameContains = "root:U"
-    String WaveNameContains1 = "ROIData_oriLoco"
+    String WaveNameContains1 = "ROIData_oriNoLoco"
     Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
@@ -57,7 +57,7 @@ Function GatherROIData()
 		Variable numWaves = CountObjectsDFR(testdfr, 1)
 		Variable/g Year = str2num(Folder[6,7]), Month = str2num(Folder[8,9]), Day = str2num(Folder[10,11])
 		Year += 2000
-		Variable ExpDate = date2secs(Year,Month,Day)
+		make/free/n=(0,3)	DateWave ={{Year},{Month},{Day}}
 		make/free/n=(0) NumberOriLoco
 		
 		//Loop through all waves
@@ -85,7 +85,15 @@ Function GatherROIData()
 					
 					if(numtype(AINoOpto)!=2)
 						duplicate/free/r=(l)() tempROIData, tempROI
+						//Change date in seconds to separate year month and day
+						Deletepoints/M=1 0, 1, tempROI
+						InsertPoints/M=1 0, 3, tempROI
+						tempROI[0][0] =Year
+						tempROI[0][1] =Month
+						tempROI[0][2] =Day
+						//
 						concatenate/np=0 {tempROI}, FilteredROIData
+						concatenate/np=0 {DateWave}, DateWaveConc
 						
 						Redimension/N=(dimsize(tempOriAINoOpto, 0)+1) tempOriAINoOpto
 						tempOriAINoOpto[dimsize(tempOriAINoOpto,0)-1] = AINoOpto
@@ -124,10 +132,10 @@ Function GatherROIData()
 			variable n
 			
 			for(n=0; n<dimsize(tempTimex,0); n+=2)
-				duplicate/free/R=(tempTimex[n], tempTimex[n+1]) tempLoco, trialLoco
-				concatenate/free/np=0 {trialLoco}, AlltrialLoco
+				duplicate/free/R=(tempTimex[n], tempTimex[n+1]) tempLoco, trialNoLoco
+				concatenate/free/np=0 {trialNoLoco}, AlltrialNoLoco
 			endfor
-			wavestats/q AlltrialLoco
+			wavestats/q AlltrialNoLoco
 			make/free/n=(1,2) , tempLocoData ={{numOri2}, {V_avg}}
 			Concatenate/np=0 {tempLocoData}, LocoData
 		endfor
@@ -136,13 +144,13 @@ Function GatherROIData()
 //Save in a new folder and name file
 
 
-if(DataFolderExists("root:AllDataLoco") == 0)
-	NewDataFolder root:AllDataLoco
+if(DataFolderExists("root:AllDataNoLoco") == 0)
+	NewDataFolder root:AllDataNoLoco
 endif
-MoveWave FilteredROIData, root:AllDataLoco:
-MoveWave LocoData, root:AllDataLoco:
-MoveWave AvgAIOpto, root:AllDataLoco:
-MoveWave AvgAINoOpto, root:AllDataLoco:
+MoveWave FilteredROIData, root:AllDataNoLoco:
+MoveWave LocoData, root:AllDataNoLoco:
+MoveWave AvgAIOpto, root:AllDataNoLoco:
+MoveWave AvgAINoOpto, root:AllDataNoLoco:
 String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
 Rename root:alldata:FilteredROIData, $Filename
 killvariables Day, Month, Year
