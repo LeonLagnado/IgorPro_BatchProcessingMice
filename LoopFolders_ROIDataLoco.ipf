@@ -55,8 +55,8 @@ Function GatherROIData()
 		SetDataFolder root:
 		
 		Variable numWaves = CountObjectsDFR(testdfr, 1)
-		Variable/g Year = str2num(Folder[6,7]), Month = str2num(Folder[8,9]), Day = str2num(Folder[10,11])
-		Year += 2000
+		Variable/g Year = str2num(Folder[6,9]), Month = str2num(Folder[10,11]), Day = str2num(Folder[12,13])
+		
 		make/free/n=(0,3)	DateWave ={{Year},{Month},{Day}}
 		make/free/n=(0) NumberOriLoco
 		
