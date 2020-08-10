@@ -6,7 +6,7 @@
 //Plotting the values of x y and vecsum.
 
 Function PlotSpheLoco ()
-LoadWave/J/D/W/N/O/ENCG=1/K=0 "C:Users:anton:Desktop:test_data6.csv"
+LoadWave/J/D/W/N/O/ENCG=1/K=0 "C:Data:TestTreadmill:test1.txt"
 rename wave0, timewave
 rename wave1, variableswave
 
@@ -22,10 +22,8 @@ variable NumData = 6
 variable length = dimsize(timewave, 0)
 make/o/n=(length/NumData) x_wave
 make/o/n=(length/NumData) y_wave
-make/o/n=(length/NumData) vecsum
 make/o/n=(length/NumData) x2_wave
 make/o/n=(length/NumData) y2_wave
-make/o/n=(length/NumData) vecsum2
 
 make/o/n=(length/NumData) timewave2
 variable h=0, count = 0
@@ -41,16 +39,10 @@ for(i=0;i<length;i+=1)
 		y_wave[count] = variableswave[i]
 		
 	elseif( h == 2)
-		vecsum[count] = variableswave[i]
-		
-	elseif( h == 3)
 		x2_wave[count] = variableswave[i]
 		
-	elseif( h == 4)
+	elseif( h == 3)
 		y2_wave[count] = variableswave[i]
-		
-	elseif( h == 5)
-		vecsum2[count] = variableswave[i]
 		
 	endif
 //Changing conditions for next loop			
