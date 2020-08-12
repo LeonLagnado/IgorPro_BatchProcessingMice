@@ -18,8 +18,8 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:U"
-    String WaveNameContains1 = "ROIData_oriNoLoco"
+    String FolderNameContains = "root:E"
+    String WaveNameContains1 = "ROIData_oriLoco"
     Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
@@ -132,10 +132,10 @@ Function GatherROIData()
 			variable n
 			
 			for(n=0; n<dimsize(tempTimex,0); n+=2)
-				duplicate/free/R=(tempTimex[n], tempTimex[n+1]) tempLoco, trialNoLoco
-				concatenate/free/np=0 {trialNoLoco}, AlltrialNoLoco
+				duplicate/free/R=(tempTimex[n], tempTimex[n+1]) tempLoco, trialLoco
+				concatenate/free/np=0 {trialLoco}, AlltrialLoco
 			endfor
-			wavestats/q AlltrialNoLoco
+			wavestats/q AlltrialLoco
 			make/free/n=(1,2) , tempLocoData ={{numOri2}, {V_avg}}
 			Concatenate/np=0 {tempLocoData}, LocoData
 		endfor
@@ -144,13 +144,13 @@ Function GatherROIData()
 //Save in a new folder and name file
 
 
-if(DataFolderExists("root:AllDataNoLoco") == 0)
-	NewDataFolder root:AllDataNoLoco
+if(DataFolderExists("root:AllDataLoco") == 0)
+	NewDataFolder root:AllDataLoco
 endif
-MoveWave FilteredROIData, root:AllDataNoLoco:
-MoveWave LocoData, root:AllDataNoLoco:
-MoveWave AvgAIOpto, root:AllDataNoLoco:
-MoveWave AvgAINoOpto, root:AllDataNoLoco:
+MoveWave FilteredROIData, root:AllDataLoco:
+MoveWave LocoData, root:AllDataLoco:
+MoveWave AvgAIOpto, root:AllDataLoco:
+MoveWave AvgAINoOpto, root:AllDataLoco:
 String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
 Rename root:alldata:FilteredROIData, $Filename
 killvariables Day, Month, Year
