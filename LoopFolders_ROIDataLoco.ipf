@@ -77,6 +77,7 @@ Function GatherROIData()
 			if( Size == FilterSize && Contrast == FilterContrast && LED > FilterLED)			//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
+				
 				//Loop through all rows
 				for(l=0; l<ROIDataSize; l+=1)
 					
@@ -136,22 +137,23 @@ Function GatherROIData()
 				concatenate/free/np=0 {trialLoco}, AlltrialLoco
 			endfor
 			wavestats/q AlltrialLoco
-			make/free/n=(1,2) , tempLocoData ={{numOri2}, {V_avg}}
+			make/free/n=(1,2) , tempLocoData ={{Year},{Month},{Day},{numOri2}, {V_avg}}
 			Concatenate/np=0 {tempLocoData}, LocoData
+			
 		endfor
 	endfor
 	
 //Save in a new folder and name file
 
 
-if(DataFolderExists("root:AllDataLoco") == 0)
-	NewDataFolder root:AllDataLoco
-endif
-MoveWave FilteredROIData, root:AllDataLoco:
-MoveWave LocoData, root:AllDataLoco:
-MoveWave AvgAIOpto, root:AllDataLoco:
-MoveWave AvgAINoOpto, root:AllDataLoco:
-String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
-Rename root:alldata:FilteredROIData, $Filename
-killvariables Day, Month, Year
+	if(DataFolderExists("root:AllDataLoco") == 0)
+		NewDataFolder root:AllDataLoco
+	endif
+	MoveWave FilteredROIData, root:AllDataLoco:
+	MoveWave LocoData, root:AllDataLoco:
+	MoveWave AvgAIOpto, root:AllDataLoco:
+	MoveWave AvgAINoOpto, root:AllDataLoco:
+	String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
+	Rename root:AllDataLoco:FilteredROIData, $Filename
+	killvariables Day, Month, Year
 End
