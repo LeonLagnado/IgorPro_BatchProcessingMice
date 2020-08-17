@@ -20,7 +20,7 @@ Function GatherROIData()
 //Name of folders and waves you want to find
     String FolderNameContains = "root:E"
     String WaveNameContains1 = "ROIData_oriLoco"
-    Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
+    Variable FilterSize = 20, FilterContrast = 1, FilterLED = 4, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
  
@@ -42,8 +42,6 @@ Function GatherROIData()
 	endfor
 	Deletepoints h, numDataFolders-h, ExperimentFolders
 	Sort/A=1 ExperimentFolders, ExperimentFolders
-	make/o/n=(0) AvgAINoOpto
-	make/o/n=(0) AvgAIOpto
 	
 //Loop through all the data folders to gather data
 	for(j=0; j<h; j+=1)
@@ -68,21 +66,16 @@ Function GatherROIData()
 		if(strsearch(waveName1, WaveNameContains1, 0) == 0)
 			String CompletePathWave = Folder + waveName1
 			wave tempROIData = $CompletePathWave
-			make/free/n=(0) tempOriAINoOpto
-			make/free/n=(0) tempOriAIOpto
 			Variable Size = tempROIData[0][ColumnSize]
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if( Size == FilterSize && Contrast == FilterContrast && LED > FilterLED)			//Filter
+			if( Size == FilterSize && Contrast == FilterContrast && LED >= FilterLED)			//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
 				//Loop through all rows
 				for(l=0; l<ROIDataSize; l+=1)
-					
-					Variable AINoOpto = tempROIData[l][14]
-					Variable AIOpto = tempROIData[l][9]
 					
 					if(numtype(AINoOpto)!=2)
 						duplicate/free/r=(l)() tempROIData, tempROI
@@ -92,14 +85,10 @@ Function GatherROIData()
 						tempROI[0][0] =Year
 						tempROI[0][1] =Month
 						tempROI[0][2] =Day
-						//
+
 						concatenate/np=0 {tempROI}, FilteredROIData
 						concatenate/np=0 {DateWave}, DateWaveConc
 						
-						Redimension/N=(dimsize(tempOriAINoOpto, 0)+1) tempOriAINoOpto
-						tempOriAINoOpto[dimsize(tempOriAINoOpto,0)-1] = AINoOpto
-						Redimension/N=(dimsize(tempOriAIOpto, 0)+1) tempOriAIOpto
-						tempOriAIOpto[dimsize(tempOriAIOpto,0)-1] = AIOpto
 					endif
 				endfor
 			
@@ -107,13 +96,6 @@ Function GatherROIData()
 			variable NumOri =str2num(waveName1[strlen(WaveNameContains1),strlen(WaveName1)-1])
 			Redimension/N=(dimsize(NumberOriLoco, 0)+1) NumberOriLoco
 			NumberOriLoco[dimsize(NumberOriLoco,0)-1] = NumOri
-			Variable AINoOptoAvg = mean(tempOriAINoOpto)
-			Redimension/N=(dimsize(AvgAINoOpto, 0)+1) AvgAINoOpto
-			AvgAINoOpto[dimsize(AvgAINoOpto,0)-1] = AINoOptoAvg
-			
-			Variable AIOptoAvg = mean(tempOriAIOpto)
-			Redimension/N=(dimsize(AvgAIOpto, 0)+1) AvgAIOpto
-			AvgAIOpto[dimsize(AvgAIOpto,0)-1] = AIOptoAvg
 			
 			
 			endif																										//Filter
@@ -151,8 +133,6 @@ Function GatherROIData()
 	endif
 	MoveWave FilteredROIData, root:AllDataLoco:
 	MoveWave LocoData, root:AllDataLoco:
-	MoveWave AvgAIOpto, root:AllDataLoco:
-	MoveWave AvgAINoOpto, root:AllDataLoco:
 	String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
 	Rename root:AllDataLoco:FilteredROIData, $Filename
 	killvariables Day, Month, Year
