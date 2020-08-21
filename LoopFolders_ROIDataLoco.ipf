@@ -20,7 +20,7 @@ Function GatherROIData()
 //Name of folders and waves you want to find
     String FolderNameContains = "root:E"
     String WaveNameContains1 = "ROIData_oriLoco"
-    Variable FilterSize = 20, FilterContrast = 1, FilterLED = 4, FilterDate = date2secs(2020,02,06)
+    Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
  
@@ -70,12 +70,14 @@ Function GatherROIData()
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if( Size == FilterSize && Contrast == FilterContrast && LED >= FilterLED)			//Filter
+			if( Size == FilterSize && Contrast == FilterContrast && LED > FilterLED)			//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
 				//Loop through all rows
 				for(l=0; l<ROIDataSize; l+=1)
+				
+					Variable AINoOpto = tempROIData[l][14]
 					
 					if(numtype(AINoOpto)!=2)
 						duplicate/free/r=(l)() tempROIData, tempROI
@@ -87,7 +89,6 @@ Function GatherROIData()
 						tempROI[0][2] =Day
 
 						concatenate/np=0 {tempROI}, FilteredROIData
-						concatenate/np=0 {DateWave}, DateWaveConc
 						
 					endif
 				endfor
@@ -126,7 +127,9 @@ Function GatherROIData()
 	endfor
 	
 //Save in a new folder and name file
-
+	SetDimLabel 1, 0, Year, FilteredROIData
+	SetDimLabel 1, 1, Month, FilteredROIData
+	SetDimLabel 1, 2, Day, FilteredROIData
 
 	if(DataFolderExists("root:AllDataLoco") == 0)
 		NewDataFolder root:AllDataLoco
