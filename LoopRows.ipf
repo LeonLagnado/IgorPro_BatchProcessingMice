@@ -2,71 +2,96 @@
 #pragma rtGlobals=3		// Use modern global access method and strict wave access.
 
 //Loop through a wave's rows and select data based on a given criterion.
-//This specific case is for averaging AI of the same day.
+//This specific case is for averaging ROIData variables of the same FOV.
 
-Function AverageSameDate(wave ROIData, wave LocoData)
+Function AverageSameFOV(wave ROIData, wave LocoData)
+String ROIDataName = NameofWave(ROIData)
 variable i,j, nFOV =dimsize(ROIData, 0)
-variable h=0
-make/free/o/n=(1,6) FOVAvg ={{0},{0},{0},{0},{0},{0}}
+
+//Calculate deltas and concatenate in ROIData
+duplicate/r=()(7) ROIData, AvgIni_Opto
+duplicate/r=()(9) ROIData, AvgFin_Opto
+duplicate/r=()(11) ROIData, AI_Opto
+duplicate/r=()(12) ROIData, AvgIni_NoOpto
+duplicate/r=()(14) ROIData, AvgFin_NoOpto
+duplicate/r=()(16) ROIData, AI_NoOpto
+MatrixOp DeltaIniAmp = AvgIni_Opto - AvgIni_NoOpto
+MatrixOp DeltaFinAmp = AvgFin_Opto - AvgFin_NoOpto
+MatrixOp DeltaAI = AI_Opto - AI_NoOpto
+
+Concatenate/NP=1 {ROIData, DeltaIniAmp, DeltaFinAmp, DeltaAi}, ROIData2
+String ROIDataNewName = ROIDataName + "_Delta"
+Rename ROIData2, $ROIDataNewName
+
+SetDimLabel 1, 17, DeltaIniAmp, ROIData2
+SetDimLabel 1, 18, DeltaFinAmp, ROIData2
+SetDimLabel 1, 19, DeltaAI, ROIData2
+
+//Loop through rows and filter based on date and FOV.
+make/n=(0) thisROIAvg
+thisROIAvg = 0
+
 
 for(i=0;i<nFOV;i+=1)
-		Variable Year = ROIData[i][0]
-		Variable Month = ROIData[i][1]
-		Variable Day = ROIData[i][2]
-		Variable FOV = ROIData[i][3]
-		Variable AI= ROIData[i][16]
-		Variable AIOpto= ROIData[i][11]
-	if(h == 0)
+		Variable Year = ROIData2[i][0]
+		Variable Month = ROIData2[i][1]
+		Variable Day = ROIData2[i][2]
+		Variable FOV = ROIData2[i][3]
+		Variable nCOlROIData2 = dimsize(ROIData2, 1)
+		duplicate/free/o/r=[i][7,nCOlROIData2] ROIData2, thisROIData
+		Variable numROI = dimsize(thisROIAvg, 0)
+		
+	if(numROI == 0)
+		Variable Year2 = Year
 		Variable Month2 = Month
 		Variable Day2 = Day
-		Variable AI2= AI
-		Variable AIOpto2 = AIOpto2
-		h += 1
+		Variable FOV2 = FOV
+		killwaves thisROIAvg
+		Concatenate/free/np=0 {thisROIData}, thisROIAvg
 	
-	elseif (Month != Month2 || Day != Day2)
+	elseif (Month != Month2 || Day != Day2 || FOV != FOV2)
+	//Calculates averages and SD of the FOV
+		MatrixOp/free/o thisFOVAvg = averageCols(thisROIAvg)
+		duplicate/free/o/r=[i-1][0,6] ROIData2, ROIInfo
+		Concatenate/free/o/np=1 {ROIInfo, thisFOVAvg}, thisFOVAvg2
+		CopyDimLabels ROIData2, thisFOVAvg2
+		Concatenate/np=0 {thisFOVAvg2}, FOVAvgWave
+		//StDev Wave
+		MatrixOp/free/o thisFOVSD = sqrt(varCols(thisROIAvg))
+		Concatenate/free/o/np=1 {ROIInfo, thisFOVSD}, thisFOVSD2
+		CopyDimLabels ROIData2, thisFOVSD2
+		Concatenate/np=0 {thisFOVSD2}, FOVSDWave
 		
-		FOVAvg[0][0]= Year
-		FOVAvg[0][1]= Month2
-		FOVAvg[0][2]= Day2
-		FOVAvg[0][3]= AI2/h
-		FOVAvg[0][4]= AIOpto2/h
-		Concatenate/np=0 {FOVAvg}, FOVAvgWave
 	//Reset the counting	and start a new one
-		h = 0
+		Year2 = Year
 		Month2 = Month
 		Day2 = Day
-		AI2= AI
-		AIOpto2 = AIOpto
-		h += 1
+		FOV2 = FOV
+		killwaves thisROIAvg
+		Concatenate/free/np=1 {thisROIData}, thisROIAvg
 	else
-		AI2 += AI
-		AIOpto2 += AIOpto
-		h += 1
+		Concatenate/free/np=0 {thisROIData}, thisROIAvg
 	endif
-	
-//Gather Loco data for that day
-	Variable NumLocoSes = dimsize(LocoData, 0)
-	for(j=0;j<NumLocoSes;j+=1)
-		variable YearLoco = LocoData[j][0]
-		variable MonthLoco = LocoData[j][1]
-		variable DayLoco = LocoData[j][2]
-		variable FOVLoco = LocoData[j][3]
-		if(Year == YearLoco && MonthLoco == Month && DayLoco == Day && FOVLoco == FOV)
-			Variable LocoValue = LocoData[j][4]
-			Variable 
-			FOVAvgWave[i][6]= AIOpto2
-			
-		endif	
-		
-	endfor
 endfor
 
 //For the last value
-	FOVAvg[0][0]= Year
-	FOVAvg[0][1]= Month2
-	FOVAvg[0][2]= Day2
-	FOVAvg[0][3]= AI2/h
-	FOVAvg[0][4]= LocoValue
-	Concatenate/np=0 {FOVAvg}, FOVAvgWave
+//Calculates averages and SD of the FOV
+	MatrixOp/free/o thisFOVAvg = averageCols(thisROIAvg)
+	duplicate/o/r=(i-1)(0,6) ROIData2, ROIInfo
+	Concatenate/free/o/np=1 {ROIInfo, thisFOVAvg}, thisFOVAvg2
+	CopyDimLabels ROIData2, thisFOVAvg2
+	Concatenate/np=0 {thisFOVAvg2}, FOVAvgWave
+	//StDev Wave
+	MatrixOp/free/o thisFOVSD = sqrt(varCols(thisROIAvg))
+	Concatenate/free/o/np=1 {ROIInfo, thisFOVSD}, thisFOVSD2
+	CopyDimLabels ROIData2, thisFOVSD2
+	Concatenate/np=0 {thisFOVSD2}, FOVSDWave
+	
+//Gather Loco data and add it to FOVAvgWave
+	setscale/P x,0,1,FOVAvgWave
+	setscale/P x,0,1,FOVSDWave
+	duplicate/free/o/r=[][4] LocoData, tempLoco
+	Concatenate/NP=1 {tempLoco}, FOVAvgWave
+	SetDimLabel 1, 20, AvgLoco, FOVAvgWave
 
 end
