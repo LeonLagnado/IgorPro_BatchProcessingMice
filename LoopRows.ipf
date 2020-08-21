@@ -2,7 +2,7 @@
 #pragma rtGlobals=3		// Use modern global access method and strict wave access.
 
 //Loop through a wave's rows and select data based on a given criterion.
-//This specific case is for averaging ROIData variables of the same FOV.
+//This specific case is for averaging ROIData variables of the same Day.
 
 Function AverageSameFOV(wave ROIData, wave LocoData)
 String ROIDataName = NameofWave(ROIData)
@@ -49,7 +49,7 @@ for(i=0;i<nFOV;i+=1)
 		killwaves thisROIAvg
 		Concatenate/free/np=0 {thisROIData}, thisROIAvg
 	
-	elseif (Month != Month2 || Day != Day2 || FOV != FOV2)
+	elseif (Month != Month2 || Day != Day2)
 	//Calculates averages and SD of the FOV
 		MatrixOp/free/o thisFOVAvg = averageCols(thisROIAvg)
 		duplicate/free/o/r=[i-1][0,6] ROIData2, ROIInfo
@@ -59,8 +59,10 @@ for(i=0;i<nFOV;i+=1)
 		//StDev Wave
 		MatrixOp/free/o thisFOVSD = sqrt(varCols(thisROIAvg))
 		Concatenate/free/o/np=1 {ROIInfo, thisFOVSD}, thisFOVSD2
+		insertpoints/M=1/V=(numROI) nColROIData2, 1, thisFOVSD2
 		CopyDimLabels ROIData2, thisFOVSD2
 		Concatenate/np=0 {thisFOVSD2}, FOVSDWave
+		SetDimLabel 1, 20, NumCells, FOVSDWave
 		
 	//Reset the counting	and start a new one
 		Year2 = Year
@@ -84,14 +86,16 @@ endfor
 	//StDev Wave
 	MatrixOp/free/o thisFOVSD = sqrt(varCols(thisROIAvg))
 	Concatenate/free/o/np=1 {ROIInfo, thisFOVSD}, thisFOVSD2
+	insertpoints/M=1/V=(numROI) nColROIData2, 1, thisFOVSD2
 	CopyDimLabels ROIData2, thisFOVSD2
 	Concatenate/np=0 {thisFOVSD2}, FOVSDWave
+	SetDimLabel 1, 20, NumCells, FOVSDWave
 	
 //Gather Loco data and add it to FOVAvgWave
 	setscale/P x,0,1,FOVAvgWave
 	setscale/P x,0,1,FOVSDWave
-	duplicate/free/o/r=[][4] LocoData, tempLoco
-	Concatenate/NP=1 {tempLoco}, FOVAvgWave
-	SetDimLabel 1, 20, AvgLoco, FOVAvgWave
+	//duplicate/free/o/r=[][4] LocoData, tempLoco
+	//Concatenate/NP=1 {tempLoco}, FOVAvgWave
+	//SetDimLabel 1, 20, AvgLoco, FOVAvgWave
 
 end
