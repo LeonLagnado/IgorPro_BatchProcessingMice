@@ -18,8 +18,8 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:E"
-    String WaveNameContains1 = "ROIData_oriLoco"
+    String FolderNameContains = "root:U"
+    String WaveNameContains1 = "ROIData_oriNoLoco*"
     Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
@@ -50,20 +50,22 @@ Function GatherROIData()
 		
 		SetDataFolder Folder
 		//AnalysisVIPFlip()
-		SetDataFolder root:
+		//SetDataFolder root:
 		
-		Variable numWaves = CountObjectsDFR(testdfr, 1)
 		Variable/g Year = str2num(Folder[6,9]), Month = str2num(Folder[10,11]), Day = str2num(Folder[12,13])
 		
 		make/free/n=(0,3)	DateWave ={{Year},{Month},{Day}}
-		make/free/n=(0) NumberOriLoco
+		make/free/n=(0) NumberOriNoLoco
 		
 		//Loop through all waves
+		String PreROIDataList = wavelist(WaveNameContains1, ";", "")
+		String ROIDataList = SortList(PreROIDataList, ";", 16)
+		Variable numWaves = ItemsInList(ROIDataList)
 		Variable Ori=0
 		for(k=0; k<numWaves; k+=1)
-			String waveName1 = GetIndexedObjNameDFR(testdfr, 1, k)
+			String waveName1 = StringFromList(k, ROIDataList)
+			
 		//Find ROIData and gather all the data
-		if(strsearch(waveName1, WaveNameContains1, 0) == 0)
 			String CompletePathWave = Folder + waveName1
 			wave tempROIData = $CompletePathWave
 			Variable Size = tempROIData[0][ColumnSize]
@@ -94,21 +96,20 @@ Function GatherROIData()
 				endfor
 			
 		//Gather numbers of Oris and AI No Opto
-			variable NumOri =str2num(waveName1[strlen(WaveNameContains1),strlen(WaveName1)-1])
-			Redimension/N=(dimsize(NumberOriLoco, 0)+1) NumberOriLoco
-			NumberOriLoco[dimsize(NumberOriLoco,0)-1] = NumOri
+			variable NumOri =str2num(waveName1[strlen(WaveNameContains1)-1,strlen(WaveName1)-1])
+			Redimension/N=(dimsize(NumberOriNoLoco, 0)+1) NumberOriNoLoco
+			NumberOriNoLoco[dimsize(NumberOriNoLoco,0)-1] = NumOri
 			
 			
 			endif																										//Filter
-		endif
 		
 
 		endfor
 		
 		//Calculate locomotion average and get timex
 		variable m
-		for(m=0; m<dimsize(NumberOriLoco,0); m+=1)
-			Variable numOri2 = NumberOriLoco[m]
+		for(m=0; m<dimsize(NumberOriNoLoco,0); m+=1)
+			Variable numOri2 = NumberOriNoLoco[m]
 			String LocoString = Folder + "Loco_ori" + num2str(numOri2)
 			String TimexPath = Folder + "Timex_Loco" + num2str(numOri2)
 			wave tempLoco = $LocoString
@@ -131,12 +132,12 @@ Function GatherROIData()
 	SetDimLabel 1, 1, Month, FilteredROIData
 	SetDimLabel 1, 2, Day, FilteredROIData
 
-	if(DataFolderExists("root:AllDataLoco") == 0)
-		NewDataFolder root:AllDataLoco
+	if(DataFolderExists("root:AllDataNoLoco") == 0)
+		NewDataFolder root:AllDataNoLoco
 	endif
-	MoveWave FilteredROIData, root:AllDataLoco:
-	MoveWave LocoData, root:AllDataLoco:
+	MoveWave FilteredROIData, root:AllDataNoLoco:
+	MoveWave LocoData, root:AllDataNoLoco:
 	String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
-	Rename root:AllDataLoco:FilteredROIData, $Filename
+	Rename root:AllDataNoLoco:FilteredROIData, $Filename
 	killvariables Day, Month, Year
 End
