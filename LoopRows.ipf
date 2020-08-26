@@ -7,6 +7,7 @@
 Function AverageSameFOV(wave ROIData, wave LocoData)
 String ROIDataName = NameofWave(ROIData)
 variable i,j, nFOV =dimsize(ROIData, 0)
+Variable nCOlROIData = dimsize(ROIData,1)
 
 //Calculate deltas and concatenate in ROIData
 duplicate/r=()(7) ROIData, AvgIni_Opto
@@ -15,17 +16,22 @@ duplicate/r=()(11) ROIData, AI_Opto
 duplicate/r=()(12) ROIData, AvgIni_NoOpto
 duplicate/r=()(14) ROIData, AvgFin_NoOpto
 duplicate/r=()(16) ROIData, AI_NoOpto
+duplicate/r=()(17) ROIData, SDBaseline
 MatrixOp DeltaIniAmp = AvgIni_Opto - AvgIni_NoOpto
 MatrixOp DeltaFinAmp = AvgFin_Opto - AvgFin_NoOpto
 MatrixOp DeltaAI = AI_Opto - AI_NoOpto
+MatrixOp SNRIni_NoOpto = AvgIni_NoOpto/SDBaseline
+MatrixOp SNRFin_NoOpto = AvgFin_NoOpto/SDBaseline
 
-Concatenate/NP=1 {ROIData, DeltaIniAmp, DeltaFinAmp, DeltaAi}, ROIData2
+Concatenate/NP=1 {ROIData, DeltaIniAmp, DeltaFinAmp, DeltaAi, SNRIni_NoOpto, SNRFin_NoOpto}, ROIData2
 String ROIDataNewName = ROIDataName + "_Delta"
 Rename ROIData2, $ROIDataNewName
 
-SetDimLabel 1, 17, DeltaIniAmp, ROIData2
-SetDimLabel 1, 18, DeltaFinAmp, ROIData2
-SetDimLabel 1, 19, DeltaAI, ROIData2
+SetDimLabel 1, nCOlROIData, DeltaIniAmp, ROIData2
+SetDimLabel 1, nCOlROIData+1, DeltaFinAmp, ROIData2
+SetDimLabel 1, nCOlROIData+2, DeltaAI, ROIData2
+SetDimLabel 1, nCOlROIData+3, SNRIni_NoOpto, ROIData2
+SetDimLabel 1, nCOlROIData+4, SNRFin_NoOpto, ROIData2
 
 //Loop through rows and filter based on date and FOV.
 make/n=(0) thisROIAvg
@@ -62,7 +68,6 @@ for(i=0;i<nFOV;i+=1)
 		insertpoints/M=1/V=(numROI) nColROIData2, 1, thisFOVSD2
 		CopyDimLabels ROIData2, thisFOVSD2
 		Concatenate/np=0 {thisFOVSD2}, FOVSDWave
-		SetDimLabel 1, 20, NumCells, FOVSDWave
 		
 	//Reset the counting	and start a new one
 		Year2 = Year
@@ -89,7 +94,7 @@ endfor
 	insertpoints/M=1/V=(numROI) nColROIData2, 1, thisFOVSD2
 	CopyDimLabels ROIData2, thisFOVSD2
 	Concatenate/np=0 {thisFOVSD2}, FOVSDWave
-	SetDimLabel 1, 20, NumCells, FOVSDWave
+	SetDimLabel 1, nCOlROIData+5, NumCells, FOVSDWave
 	
 //Gather Loco data and add it to FOVAvgWave
 	setscale/P x,0,1,FOVAvgWave
