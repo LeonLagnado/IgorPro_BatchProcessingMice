@@ -20,8 +20,8 @@ duplicate/r=()(17) ROIData, SDBaseline
 MatrixOp DeltaIniAmp = AvgIni_Opto - AvgIni_NoOpto
 MatrixOp DeltaFinAmp = AvgFin_Opto - AvgFin_NoOpto
 MatrixOp DeltaAI = AI_Opto - AI_NoOpto
-MatrixOp SNRIni_NoOpto = AvgIni_NoOpto/SDBaseline
-MatrixOp SNRFin_NoOpto = AvgFin_NoOpto/SDBaseline
+MatrixOp SNRIni_NoOpto = AvgIni_Opto/SDBaseline
+MatrixOp SNRFin_NoOpto = AvgFin_Opto/SDBaseline
 
 Concatenate/NP=1 {ROIData, DeltaIniAmp, DeltaFinAmp, DeltaAi, SNRIni_NoOpto, SNRFin_NoOpto}, ROIData2
 String ROIDataNewName = ROIDataName + "_Delta"
