@@ -20,18 +20,28 @@ duplicate/r=()(17) ROIData, SDBaseline
 MatrixOp DeltaIniAmp = AvgIni_Opto - AvgIni_NoOpto
 MatrixOp DeltaFinAmp = AvgFin_Opto - AvgFin_NoOpto
 MatrixOp DeltaAI = AI_Opto - AI_NoOpto
-MatrixOp SNRIni_NoOpto = AvgIni_Opto/SDBaseline
-MatrixOp SNRFin_NoOpto = AvgFin_Opto/SDBaseline
+MatrixOp SNRIni_Opto = AvgIni_Opto/SDBaseline
+MatrixOp SNRFin_Opto = AvgFin_Opto/SDBaseline
+MatrixOp SNRIni_NoOpto = AvgIni_NoOpto/SDBaseline
+MatrixOp SNRFin_NoOpto = AvgFin_NoOpto/SDBaseline
+MatrixOp DeltaSNRIni = SNRIni_Opto - SNRIni_NoOpto
+MatrixOp DeltaSNRFin = SNRFin_Opto - SNRFin_NoOpto
 
-Concatenate/NP=1 {ROIData, DeltaIniAmp, DeltaFinAmp, DeltaAi, SNRIni_NoOpto, SNRFin_NoOpto}, ROIData2
+
+Concatenate/NP=1 {ROIData, DeltaIniAmp, DeltaFinAmp, DeltaAi, SNRIni_Opto, SNRFin_Opto, SNRIni_NoOpto, SNRFin_NoOpto, DeltaSNRIni, DeltaSNRFin}, ROIData2
 String ROIDataNewName = ROIDataName + "_Delta"
 Rename ROIData2, $ROIDataNewName
 
 SetDimLabel 1, nCOlROIData, DeltaIniAmp, ROIData2
 SetDimLabel 1, nCOlROIData+1, DeltaFinAmp, ROIData2
 SetDimLabel 1, nCOlROIData+2, DeltaAI, ROIData2
-SetDimLabel 1, nCOlROIData+3, SNRIni_NoOpto, ROIData2
-SetDimLabel 1, nCOlROIData+4, SNRFin_NoOpto, ROIData2
+SetDimLabel 1, nCOlROIData+3, SNRIni_Opto, ROIData2
+SetDimLabel 1, nCOlROIData+4, SNRFin_Opto, ROIData2
+SetDimLabel 1, nCOlROIData+5, SNRIni_NoOpto, ROIData2
+SetDimLabel 1, nCOlROIData+6, SNRFin_NoOpto, ROIData2
+SetDimLabel 1, nCOlROIData+7, DeltaSNRIni, ROIData2
+SetDimLabel 1, nCOlROIData+8, DeltaSNRFin, ROIData2
+
 
 //Loop through rows and filter based on date and FOV.
 make/n=(0) thisROIAvg
@@ -94,13 +104,13 @@ endfor
 	insertpoints/M=1/V=(numROI) nColROIData2, 1, thisFOVSD2
 	CopyDimLabels ROIData2, thisFOVSD2
 	Concatenate/np=0 {thisFOVSD2}, FOVSDWave
-	SetDimLabel 1, nCOlROIData+5, NumCells, FOVSDWave
+	SetDimLabel 1, nCOlROIData+9, NumCells, FOVSDWave
 	
 //Gather Loco data and add it to FOVAvgWave
 	setscale/P x,0,1,FOVAvgWave
 	setscale/P x,0,1,FOVSDWave
 	//duplicate/free/o/r=[][4] LocoData, tempLoco
 	//Concatenate/NP=1 {tempLoco}, FOVAvgWave
-	//SetDimLabel 1, 20, AvgLoco, FOVAvgWave
+	//SetDimLabel 1, nCOlROIData+5, AvgLoco, FOVAvgWave
 
 end
