@@ -1,8 +1,13 @@
 ﻿#pragma TextEncoding = "UTF-8"
 #pragma rtGlobals=3		// Use modern global access method and strict wave access.
 
+//Function to extract information position of the ROIs in a Field of View. Then this data can be used
+//in the following function.
+
 Function IdentifySameROI(wave ROIMask)
 
+string MaskString = nameofwave(ROIMask)
+string PosString = MaskString + "_Pos"
 wavestats/q ROIMask
 variable nROIs = (V_min*(-1)+1) 		//nROIs is the minimum negative value in the mask. Starting at 0.
 variable nx = dimsize(ROIMask,0)
@@ -27,10 +32,15 @@ ROInPixels=0
 	endfor
 
 	for (i=0;i<nROIs;i+=1)	
-		ROIcentres[i][]/=ROInPixels[i]	
+		ROIcentres[i][]/=ROInPixels[i]
 	endfor
-
+Rename ROICentres, $PosString
+	
 END
+
+//This function aims at identifying automatically which ROIs are the same in two fields of view that
+//are the same but shifted. However in practice is not good as is not precise and can find more than
+//one ROI in the same region. So in the end I did it manually.
 
 Function FindSameROI (wave ROICentres1, wave ROICentres2)
 	
@@ -53,17 +63,19 @@ Function FindSameROI (wave ROICentres1, wave ROICentres2)
 			EquiROIs[i] = NaN
 		endif
 	endfor
-	
 END
 
 
 //Copied from Sarfia QuickAnal procedure
 //Modified for Suite2P masks where background is 1 and values are negative.
+//I used this to put the number of ROI in the Mask's graph.
 
-function DrawROINumbersAH(roiwave, windowname,[fontsize])
-wave roiwave
+function DrawROINumbersAH(roiwave0, windowname,[fontsize])
+wave roiwave0
 string windowname
 variable fontsize
+duplicate/o/free roiwave0, roiwave
+roiwave += -1									//AH Substructed -1 because it was not picking the ROI 0.
 
 variable xdim, ydim, xcount = 0, ycount = 0, minval, maxval
 
@@ -107,7 +119,7 @@ do
 	xcount = 0
 	do
 	
-		if((roiwave[xcount][ycount] <= 0))// & (roistartwave[(roiwave[xcount][ycount])] != -1))
+		if((roiwave[xcount][ycount] < 0))// & (roistartwave[(roiwave[xcount][ycount])] != -1))
 			roistartwave[-(roiwave[xcount][ycount])-1] = cmplx(xcount,ycount)
 		endif
 	
