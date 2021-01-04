@@ -16,8 +16,10 @@ Function FindSameROIs(wave ROIDataAll, wave EquivalentROIs, wave FOVoriEquivalen
 	make/o/free/n=(5) SessionDay = {13,15,17,21,23,26}
 	variable i,j,j2, k
 	
+	duplicate/o/R=()() EquivalentROIs, AISess
 	duplicate/o/R=()() EquivalentROIs, DeltaAISess
 	
+	AISess[][1,*] = nan
 	DeltaAISess[][1,*] = nan
 	
 	for(i=0;i<numROIind;i+=1)										//loop for each ROI
@@ -48,9 +50,12 @@ Function FindSameROIs(wave ROIDataAll, wave EquivalentROIs, wave FOVoriEquivalen
 				variable quori = ROIDataAll(k)(3)
 				
 				if(quROI == ROIVal && quDay == DayVal && quori == oriVal)		//Get the data from ROIDataAll
-					variable TraceVariable = ROIDataAll(k)(dataColumn)-ROIDataAll(k)(dataColumn2)
 					
+					variable TraceVariable = ROIDataAll(k)(dataColumn)-ROIDataAll(k)(dataColumn2)
+					variable TraceVariable2 = ROIDataAll(k)(dataColumn2)
 					DeltaAISess[i][j] = TraceVariable
+					AISess[i][j] = TraceVariable2
+					
 				endif
 				
 			endfor
@@ -117,4 +122,40 @@ Function RemoveUnmatched(wave wave1, wave wave2)
 	WaveTransform zapNaNs, NoNaNs1
 	WaveTransform zapNaNs, NoNaNs2
 	
+	
 END
+
+
+//This function plots a variable to its position in the ROIMask
+
+Function MappingROIMask(wave ROIMask, wave ROIData)
+	variable ROINum = dimsize(ROIData,0)
+	variable xMask = dimsize(ROIMask,0)
+	variable yMask = dimsize(ROIMask, 1)
+	
+	duplicate/o ROIMask, ROIMask_AI
+	
+	variable i,j,k
+	
+	for(k=0;k<ROINum;k+=1)
+	
+		variable MappedVar = ROIData[k][14]
+		
+		for(i=0;i<xMask;i+=1)
+			for(j=0;j<yMask;j+=1)
+				variable thispixel = ROIMask[i][j]
+				if(thispixel == -k)
+					ROIMask_AI[i][j] = MappedVar
+					if (numtype(MappedVar) == 2)
+						ROIMask_AI[i][j] = NaN
+					endif
+				elseif(thispixel == 1)
+				
+					ROIMask_AI[i][j] = NaN
+					
+				endif
+			endfor
+		endfor
+	endfor
+
+END	
