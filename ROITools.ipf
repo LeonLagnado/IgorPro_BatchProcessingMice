@@ -133,10 +133,10 @@ variable counter = 0, xpos, ypos
 
 for (counter=0;counter<roinumber;counter+=1)
 	xpos = real(roistartwave[counter]) / xdim
-	ypos = 1-imag(roistartwave[counter]) / ydim			//remove '1-' for reverse y axis
+	ypos = (1-imag(roistartwave[counter]) / ydim)//-0.03		//remove '1-' for reverse y axis
 	
 	
-	setdrawEnv /w=$windowname textRGB=(65535,0,0), fstyle = 0, fsize = fontsize, fname="Arial"
+	setdrawEnv /w=$windowname textRGB=(0,0,65535), fstyle = 0, fsize = fontsize, fname="Arial"
 	
 	drawtext /w=$windowname xpos,ypos, num2str(counter)
 

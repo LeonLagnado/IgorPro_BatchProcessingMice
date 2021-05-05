@@ -1,7 +1,7 @@
 ﻿#pragma TextEncoding = "UTF-8"
 #pragma rtGlobals=3		// Use modern global access method and strict wave access.
 
-//This function search for waves containing a name in all the folders of an experiment.
+//This function searchs for waves containing a name in all the folders of an experiment.
 //Then it finds ROIDataLoco files with Amp and AI and concatenates them.
 //Filter can change: now is size 20 and contrast 1, and only no NaNs.
 //It also process in batch all the folders with AnalysisVIPFlip() function.
@@ -10,7 +10,7 @@
 
 
 Function GatherROIData()
-    DFREF startingDFR = root:
+    DFREF startingDFR = root:SST_ChR2
     
     Variable level = 1
     Variable i, h=0, j, k
@@ -18,9 +18,9 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:W"
+    String FolderNameContains = "root:SST_ChR2:T"
     String WaveNameContains1 = "ROIData_oriLoco*"
-    Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
+    Variable FilterSize = 20, FilterContrast = 0.8, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
  
@@ -51,7 +51,7 @@ Function GatherROIData()
 		SetDataFolder Folder
 		//AnalysisVIPFlip()
 		
-		Variable/g Year = str2num(Folder[6,9]), Month = str2num(Folder[10,11]), Day = str2num(Folder[12,13])
+		Variable/g Year = str2num(Folder[15,18]), Month = str2num(Folder[19,20]), Day = str2num(Folder[21,22])
 		
 		make/free/n=(0,3)	DateWave ={{Year},{Month},{Day}}
 		make/free/n=(0) NumberOriLoco
@@ -71,7 +71,7 @@ Function GatherROIData()
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			//if( Size == FilterSize && Contrast == FilterContrast && LED > FilterLED)			//Filter
+			if(Size == FilterSize)			//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
@@ -100,7 +100,7 @@ Function GatherROIData()
 			NumberOriLoco[dimsize(NumberOriLoco,0)-1] = NumOri
 			
 			
-			//endif																										//Filter
+			endif																										//Filter
 		
 
 		endfor

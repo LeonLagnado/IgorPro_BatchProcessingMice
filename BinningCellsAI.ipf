@@ -21,11 +21,11 @@ Function BinAI(wave AI_NoOpto, wave BinnedVar)
 		variable binstart = i*BinInc-1
 		variable binstop = (i+1)*BinInc-1
 		make/o/free/n=0 BinVarWave
-		
+	
 		for(j=0;j<numcells;j+=1)
-			variable thisAI = AI_NoOpto(j)
+			variable thisAI = AI_NoOpto[j]
 			if(thisAI > binstart && thisAI < binstop)
-				variable thisVar = BinnedVar(j)
+				variable thisVar = BinnedVar[j]
 				Redimension/N=(dimsize(BinVarWave, 0)+1) BinVarWave
 				BinVarWave[dimsize(BinVarWave,0)-1] = thisVar
 			endif
@@ -35,6 +35,11 @@ Function BinAI(wave AI_NoOpto, wave BinnedVar)
 			AIBin_Var[i][1] = V_avg
 			AIBin_Var[i][2] = V_sdev
 			AIBin_Var[i][3] = V_sdev/sqrt(V_npnts)
+		if(i==5)
+			Duplicate BinVarWave, Bin05Sen
+		elseif(i == 15)
+			Duplicate BinVarWave, Bin05Dep
+		endif
 	endfor
 END
 		

@@ -17,6 +17,7 @@ duplicate/r=()(12) ROIData, AvgIni_NoOpto
 duplicate/r=()(14) ROIData, AvgFin_NoOpto
 duplicate/r=()(16) ROIData, AI_NoOpto
 duplicate/r=()(17) ROIData, SDBaseline
+redimension/n=-1 AvgIni_Opto, AvgFin_Opto, AI_Opto, AvgIni_NoOpto, AvgFin_NoOpto, AvgFin_NoOpto, AvgFin_NoOpto, AI_NoOpto, SDBaseline
 MatrixOp DeltaIniAmp = AvgIni_Opto - AvgIni_NoOpto
 MatrixOp DeltaFinAmp = AvgFin_Opto - AvgFin_NoOpto
 MatrixOp DeltaAI = AI_Opto - AI_NoOpto
@@ -106,9 +107,18 @@ endfor
 	Concatenate/np=0 {thisFOVSD2}, FOVSDWave
 	SetDimLabel 1, nCOlROIData+9, NumCells, FOVSDWave
 	
+	Duplicate FOVSDWave, FOVSEMWave
+	Variable k, numSess = dimsize(FOVSDWave,0)
+	
+	for(k=0;k<numSess;k+=1)
+		variable thisNumCells = FOVSDWAve[k][nColROIData+9]
+		FOVSEMWave[k][] *= 1/sqrt(thisNumCells)
+	endfor
+	
 //Gather Loco data and add it to FOVAvgWave
 	setscale/P x,0,1,FOVAvgWave
 	setscale/P x,0,1,FOVSDWave
+	setscale/P x,0,1,FOVSEMWave
 	//duplicate/free/o/r=[][4] LocoData, tempLoco
 	//Concatenate/NP=1 {tempLoco}, FOVAvgWave
 	//SetDimLabel 1, nCOlROIData+5, AvgLoco, FOVAvgWave
