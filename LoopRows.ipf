@@ -124,3 +124,20 @@ endfor
 	//SetDimLabel 1, nCOlROIData+5, AvgLoco, FOVAvgWave
 
 end
+
+Function CalculateAvgCol(wave ROIData)
+	
+	duplicate/free/r=[][14] ROIData, AIWave
+	redimension/n=-1 AIWave
+	WaveTransform zapNaNs AIWave
+	variable AIMean = mean(AIWave)
+	variable Depth = ROIData[0][16]
+	if(exists("AIDepth") == 0)
+		Make/n=(1,2) AIDepth ={{AIMean},{Depth}}
+	elseif (exists("AIDepth") == 1)
+		Redimension/N=(dimsize(AIDepth, 0)+1,2) AIDepth
+		AIDepth[dimsize(AIDepth,0)-1][0] = AIMean
+		AIDepth[dimsize(AIDepth,0)-1][1] = Depth
+	endif
+	
+END
