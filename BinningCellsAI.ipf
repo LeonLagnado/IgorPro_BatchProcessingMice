@@ -42,5 +42,55 @@ Function BinAI(wave AI_NoOpto, wave BinnedVar)
 		endif
 	endfor
 END
-		
-		
+
+
+//This function divides traces depending on their AI in ROIData table
+//Order must correspond between ROIData rows and TraceWave columns		
+
+Function ClassifyTraces(wave AI_NoOpto, wave Traces)
+
+variable numROIs = dimsize(AI_NoOpto, 0)
+variable i
+
+for(i=0;i<numROIs; i+=1)
+	
+	duplicate/free/o/r=[][i] Traces, thisTrace
+	variable thisAI = AI_NoOpto[i]
+	
+	if(thisAI > 0)
+		concatenate/np=1 {thisTrace}, DepressorTraces
+	elseif (thisAI < 0)
+		concatenate/np=1 {thisTrace}, SensitiserTraces
+	endif
+	
+endfor
+
+END
+
+
+//This function divides values in a wave (i.e. Delta_AI) depending on their AI_NoOpto in ROIData table
+//Order must correspond between AI_NoOpto and variable waves
+
+Function ClassifyVariable(wave AI_NoOpto, wave VarWave)
+
+variable numROIs = dimsize(AI_NoOpto, 0)
+variable i
+make/o/n=0 SenVar
+make/o/n=0 DepVar
+
+for(i=0;i<numROIs; i+=1)
+	
+	Variable thisVar = VarWave[i]
+	variable thisAI = AI_NoOpto[i]
+	
+	if(thisAI > 0)
+		Redimension/N=(dimsize(DepVar, 0)+1) DepVar
+		DepVar[dimsize(DepVar,0)-1] = thisVar
+	elseif (thisAI < 0)
+		Redimension/N=(dimsize(SenVar, 0)+1) SenVar
+		SenVar[dimsize(SenVar,0)-1] = thisVar
+	endif
+	
+endfor
+
+END
