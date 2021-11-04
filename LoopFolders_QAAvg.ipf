@@ -74,6 +74,9 @@ Function LoopData()
 		
 		matrixop/o QA_Nor_AvgSess = (averageCols(QANoNaNs^t))^t
 		matrixop/o QA_Nor_SEMSess = (sqrt(varCols(QANoNaNs^t))/sqrt(numrows(QANoNaNs^t)))^t
+		variable delta = dimdelta(tempQA_Avg,0)
+		setscale/P x,0,delta, QA_Nor_AvgSess
+		setscale/P x,0,delta, QA_Nor_AvgSess
 		
 		Killwaves QA_Norx2_AvgAll
 		Rename QANoNaNs, QA_Norx2_AvgAll
