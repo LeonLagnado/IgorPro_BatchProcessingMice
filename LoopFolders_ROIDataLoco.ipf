@@ -10,7 +10,7 @@
 
 
 Function GatherROIData()
-    DFREF startingDFR = root:SST_ChR2
+    DFREF startingDFR = root:
     
     Variable level = 1
     Variable i, h=0, j, k
@@ -18,7 +18,7 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:SST_ChR2:T"
+    String FolderNameContains = "root:Sess6"
     String WaveNameContains1 = "ROIData_oriLoco*"
     Variable FilterSize = 20, FilterContrast = 0.8, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
@@ -51,7 +51,8 @@ Function GatherROIData()
 		SetDataFolder Folder
 		//AnalysisVIPFlip()
 		
-		Variable/g Year = str2num(Folder[15,18]), Month = str2num(Folder[19,20]), Day = str2num(Folder[21,22])
+		Variable strDa = strlen(Folder)
+		Variable/g Year = str2num(Folder[strDa-9,strDa-6]), Month = str2num(Folder[strDa-5,strDa-4]), Day = str2num(Folder[strDa-3,strDa-2])
 		
 		make/free/n=(0,3)	DateWave ={{Year},{Month},{Day}}
 		make/free/n=(0) NumberOriLoco
@@ -60,7 +61,6 @@ Function GatherROIData()
 		String PreROIDataList = wavelist(WaveNameContains1, ";", "")
 		String ROIDataList = SortList(PreROIDataList, ";", 16)
 		Variable numWaves = ItemsInList(ROIDataList)
-		Variable Ori=0
 		for(k=0; k<numWaves; k+=1)
 			String waveName1 = StringFromList(k, ROIDataList)
 			
@@ -71,7 +71,7 @@ Function GatherROIData()
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if(Size == FilterSize)			//Filter
+			if(Size == FilterSize && LED > FilterLED  && Contrast >= FilterContrast)								//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
@@ -104,26 +104,7 @@ Function GatherROIData()
 		
 
 		endfor
-		
-		//Calculate locomotion average and get timex
-		variable m
-		for(m=0; m<dimsize(NumberOriLoco,0); m+=1)
-			Variable numOri2 = NumberOriLoco[m]
-			String LocoString = Folder + "Loco_ori" + num2str(numOri2)
-			String TimexPath = Folder + "Timex_Loco" + num2str(numOri2)
-			wave tempLoco = $LocoString
-			wave tempTimex = $TimexPath
-			variable n
-			
-			for(n=0; n<dimsize(tempTimex,0); n+=2)
-				duplicate/free/R=(tempTimex[n], tempTimex[n+1]) tempLoco, trialLoco
-				concatenate/free/np=0 {trialLoco}, AlltrialLoco
-			endfor
-			wavestats/q AlltrialLoco
-			make/free/n=(1,2) , tempLocoData ={{Year},{Month},{Day},{numOri2}, {V_avg}}
-			Concatenate/np=0 {tempLocoData}, LocoData
-			
-		endfor
+	
 	endfor
 	
 //Save in a new folder and name file
@@ -135,7 +116,6 @@ Function GatherROIData()
 		NewDataFolder root:AllDataLoco
 	endif
 	MoveWave FilteredROIData, root:AllDataLoco:
-	MoveWave LocoData, root:AllDataLoco:
 	String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
 	Rename root:AllDataLoco:FilteredROIData, $Filename
 	killvariables Day, Month, Year
