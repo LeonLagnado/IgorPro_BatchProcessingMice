@@ -4,7 +4,7 @@
 //This function searchs for waves containing a name in all the folders of an experiment.
 
 
-Function LoopData()
+Function LoopDataBlank()
     DFREF startingDFR = root:
     
     Variable level = 1
