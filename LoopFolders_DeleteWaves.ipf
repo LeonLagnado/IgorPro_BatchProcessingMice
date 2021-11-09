@@ -4,7 +4,7 @@
 //This function searchs for waves containing a name in all the folders of an experiment.
 
 
-Function LoopDataBlank()
+Function LoopDataDelete()
     DFREF startingDFR = root:
     
     Variable level = 1
@@ -13,7 +13,7 @@ Function LoopDataBlank()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:K"
+    String FolderNameContains = "root:Sess"
     String WNameC1 = "ExpConditions"
     String WNameC2 = "Loco_ori*"
     String WNameC3 = "QA_Nor_ori*"
@@ -48,7 +48,7 @@ Function LoopDataBlank()
 		SetDataFolder Folder
 
 		//Loop through all waves
-		String PreROIDataList = wavelist(*, ";", "")
+		String PreROIDataList = wavelist("*", ";", "")
 		String ROIDataList = SortList(PreROIDataList, ";", 16)
 		Variable numWaves = ItemsInList(ROIDataList)
 		
@@ -59,7 +59,11 @@ Function LoopDataBlank()
 			wave tempQA_Avg = $CompletePathWave				//Wave you want to act on
 			
 			///////////////////////////// Calculation on individual waves
-			if(stringmatch(LineofText, "poo")
+			if(stringmatch(waveName1, WNameC1)== 0 && stringmatch(waveName1, WNameC2)==0 && stringmatch(waveName1, WNameC3)==0 && stringmatch(waveName1, WNameC4)==0 && stringmatch(waveName1, WNameC5)==0 && stringmatch(waveName1, WNameC6)==0)
+				
+				Killwaves tempQA_Avg
+				
+			endif
 			////////////////////////////
 		endfor
 		////////////////////////////Calculation on all the waves in a folder
