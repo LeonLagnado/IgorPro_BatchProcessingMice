@@ -54,6 +54,21 @@ Function SessAverage()
 			
 			wave ROIDataAvgSess, ROIDataSEMSess
 			///////////////////////////// Calculation on individual waves
+		//Calculate deltas and concatenate in ROIData
+			variable ColumnNum = dimsize(tempROI_Data,1)
+			InsertPoints/M=1  ColumnNum, 3, tempROI_Data
+			tempROI_Data[][ColumnNum] = tempROI_Data[p][7]-tempROI_Data[p][12]
+			tempROI_Data[][ColumnNum+1] = tempROI_Data[p][9]-tempROI_Data[p][14]
+			tempROI_Data[][ColumnNum+2] = tempROI_Data[p][11]-tempROI_Data[p][16]
+			
+
+			SetDimLabel 1, ColumnNum, DeltaIniAmp, tempROI_Data
+			SetDimLabel 1, ColumnNum+1, DeltaFinAmp, tempROI_Data
+			SetDimLabel 1, ColumnNum+2, DeltaAI, tempROI_Data
+			
+			
+		//Calculate Avg and SEM of the Session
+			
 			matrixop/o ROIDataAvgSess = (averageCols(tempROI_Data))
 			matrixop/o ROIDataSEMSess = (sqrt(varCols(tempROI_Data))/sqrt(numrows(tempROI_Data)))
 			
@@ -129,6 +144,7 @@ Function LoopDataMice()
 			////////////////////////////
 		endfor
 	endfor
+	////////////////////////////
 	wave QA_Nor_AvgSessX, QA_Nor_SEMSessX	
 	matrixop/o QA_Nor_AvgSessX = (averageCols(QA_Norx2_AvgAllX^t))^t
 	matrixop/o QA_Nor_SEMSessX = (sqrt(varCols(QA_Norx2_AvgAllX^t))/sqrt(numrows(QA_Norx2_AvgAllX^t)))^t
@@ -140,5 +156,5 @@ Function LoopDataMice()
 	MoveWave QA_Norx2_AvgAllX, root:AllDataLoco:
 	MoveWave QA_Nor_AvgSessX, root:AllDataLoco:
 	MoveWave QA_Nor_SEMSessX, root:AllDataLoco:
-	
+	////////////////////////////
 End
