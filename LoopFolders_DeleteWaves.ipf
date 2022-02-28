@@ -13,7 +13,7 @@ Function LoopDataDelete()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:Sess"
+    String FolderNameContains = "root:Sess1"
     String WNameC1 = "ExpConditions"
     String WNameC2 = "Loco_ori*"
     String WNameC3 = "QA_Nor_ori*"
@@ -43,10 +43,11 @@ Function LoopDataDelete()
 //Loop through all the data folders to gather data
 	for(j=0; j<h; j+=1)
 		String Folder = ExperimentFolders[j]
-		DFREF testdfr = $Folder
 		
 		SetDataFolder Folder
-
+//Delete all variables in this folder
+		KillVariables/A
+		
 		//Loop through all waves
 		String PreROIDataList = wavelist("*", ";", "")
 		String ROIDataList = SortList(PreROIDataList, ";", 16)

@@ -2,9 +2,10 @@
 #pragma rtGlobals=3		// Use modern global access method and strict wave access.
 
 //This function searchs for waves containing a name in all the folders of an experiment.
+//Then calculates the average response trial of all the waves containing a certain string
 
 
-Function LoopData()
+Function LoopDataQAAvg()
     DFREF startingDFR = root:
     
     Variable level = 1
@@ -82,7 +83,7 @@ End
 //Then quantifies the number of responsive cells per FOV.
 
 
-Function LoopData2()
+Function LoopDataResponsive()
     DFREF startingDFR = root:
     
     Variable level = 1

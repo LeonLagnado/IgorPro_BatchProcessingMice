@@ -18,13 +18,13 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:Sess6"
+	String FolderNameContains = "root:Sess6"
     String WaveNameContains1 = "ROIData_oriLoco*"
     Variable FilterSize = 20, FilterContrast = 0.8, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
  
-//Loop through all data folders and save their names  
+//Loop through all data folders and save their names
 	for(i=0; i<numDataFolders; i+=1)
        String dfName = GetIndexedObjNameDFR(startingDFR, 4, i)
        
@@ -49,7 +49,7 @@ Function GatherROIData()
 		DFREF testdfr = $Folder
 		
 		SetDataFolder Folder
-		//AnalysisVIPFlip()
+		AnalysisVIPFlip()
 		
 		Variable strDa = strlen(Folder)
 		Variable/g Year = str2num(Folder[strDa-9,strDa-6]), Month = str2num(Folder[strDa-5,strDa-4]), Day = str2num(Folder[strDa-3,strDa-2])
@@ -71,7 +71,7 @@ Function GatherROIData()
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if(Size == FilterSize && LED > FilterLED  && Contrast >= FilterContrast)								//Filter
+			if(Size == FilterSize && Contrast >= FilterContrast)								//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
