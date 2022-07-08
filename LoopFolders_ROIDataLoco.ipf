@@ -18,8 +18,8 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-	String FolderNameContains = "root:Sess6"
-    String WaveNameContains1 = "ROIData_oriLoco*"
+	String FolderNameContains = "root:"
+    String WaveNameContains1 = "ROIData_oriDec*"
     Variable FilterSize = 20, FilterContrast = 0.8, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
@@ -49,7 +49,7 @@ Function GatherROIData()
 		DFREF testdfr = $Folder
 		
 		SetDataFolder Folder
-		AnalysisVIPFlip()
+		//AnalysisVIPFlip()
 		
 		Variable strDa = strlen(Folder)
 		Variable/g Year = str2num(Folder[strDa-9,strDa-6]), Month = str2num(Folder[strDa-5,strDa-4]), Day = str2num(Folder[strDa-3,strDa-2])
@@ -71,7 +71,7 @@ Function GatherROIData()
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if(Size == FilterSize && Contrast >= FilterContrast)								//Filter
+			//if(Size == FilterSize && Contrast >= FilterContrast)								//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
@@ -100,7 +100,7 @@ Function GatherROIData()
 			NumberOriLoco[dimsize(NumberOriLoco,0)-1] = NumOri
 			
 			
-			endif																										//Filter
+			//endif																										//Filter
 		
 
 		endfor
@@ -116,7 +116,7 @@ Function GatherROIData()
 		NewDataFolder root:AllDataLoco
 	endif
 	MoveWave FilteredROIData, root:AllDataLoco:
-	String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
+	String FileName = "ROIDataAll"
 	Rename root:AllDataLoco:FilteredROIData, $Filename
 	killvariables Day, Month, Year
 	SetDataFolder root:

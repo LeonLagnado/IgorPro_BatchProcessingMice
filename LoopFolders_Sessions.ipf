@@ -12,7 +12,7 @@ Function SessAverage()
     
 //Name of folders and waves you want to find
     String FolderNameContains = "root:AllDataLoco"
-    String WaveNameContains1 = "ROIData_Sess*"
+    String WaveNameContains1 = "ROIDataAll_Inc*"
     
  
 //Loop through all data folders and save their names  
