@@ -54,18 +54,6 @@ Function SessAverage()
 			
 			wave ROIDataAvgSess, ROIDataSEMSess
 			///////////////////////////// Calculation on individual waves
-		//Calculate deltas and concatenate in ROIData
-			variable ColumnNum = dimsize(tempROI_Data,1)
-			InsertPoints/M=1  ColumnNum, 3, tempROI_Data
-			tempROI_Data[][ColumnNum] = tempROI_Data[p][7]-tempROI_Data[p][13]
-			tempROI_Data[][ColumnNum+1] = tempROI_Data[p][9]-tempROI_Data[p][15]
-			tempROI_Data[][ColumnNum+2] = tempROI_Data[p][12]-tempROI_Data[p][18]
-			
-
-			SetDimLabel 1, ColumnNum, DeltaIniAmp, tempROI_Data
-			SetDimLabel 1, ColumnNum+1, DeltaFinAmp, tempROI_Data
-			SetDimLabel 1, ColumnNum+2, DeltaAI, tempROI_Data
-			
 			
 		//Calculate Avg and SEM of the Session
 			
