@@ -56,7 +56,14 @@ Function LoopDataQAAvg()
 			wave tempQA_Avg = $CompletePathWave				//Wave you want to act on
 			
 			/////////////////////////////
+			variable QAAvg_length = dimsize(tempQA_Avg,0)
 			
+			if (QAAvg_length == 365)
+				duplicate/free/o/r=[183][] tempQA_Avg, previousrow
+				InsertPoints 183,1, tempQA_Avg
+				tempQA_Avg[183][] = previousrow[0][q]
+				
+			endif
 			//Concatenate to make average of Session
 			concatenate/np=1 {tempQA_Avg}, QA_Norx2_AvgAll
 			////////////////////////////
