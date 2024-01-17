@@ -12,7 +12,7 @@ Function SessAverage()
     
 //Name of folders and waves you want to find
     String FolderNameContains = "root:AllDataLoco"
-    String WaveNameContains1 = "ROIData_Sess*"
+    String WaveNameContains1 = "ROIDataSess*"
     
  
 //Loop through all data folders and save their names  
@@ -57,15 +57,14 @@ Function SessAverage()
 		//Calculate deltas and concatenate in ROIData
 			variable ColumnNum = dimsize(tempROI_Data,1)
 			InsertPoints/M=1  ColumnNum, 3, tempROI_Data
-			tempROI_Data[][ColumnNum] = tempROI_Data[p][7]-tempROI_Data[p][13]
-			tempROI_Data[][ColumnNum+1] = tempROI_Data[p][9]-tempROI_Data[p][15]
-			tempROI_Data[][ColumnNum+2] = tempROI_Data[p][12]-tempROI_Data[p][18]
+			tempROI_Data[][ColumnNum] = tempROI_Data[p][7]-tempROI_Data[p][13] //7 13
+			tempROI_Data[][ColumnNum+1] = tempROI_Data[p][9]-tempROI_Data[p][15]//9 15
+			tempROI_Data[][ColumnNum+2] = tempROI_Data[p][12]-tempROI_Data[p][18]//12 18	
 			
-
+			
 			SetDimLabel 1, ColumnNum, DeltaIniAmp, tempROI_Data
 			SetDimLabel 1, ColumnNum+1, DeltaFinAmp, tempROI_Data
-			SetDimLabel 1, ColumnNum+2, DeltaAI, tempROI_Data
-			
+			SetDimLabel 1, ColumnNum+2, DeltaAI, tempROI_Data	
 			
 		//Calculate Avg and SEM of the Session
 			
@@ -77,8 +76,10 @@ Function SessAverage()
 			////////////////////////////
 		endfor
 		////////////////////////////Calculation on all the waves in a folder
-		CopyDimLabels tempROI_Data, ROIDataAvgSessAll
-		CopyDimLabels tempROI_Data, ROIDataSEMSessAll
+		CopyDimLabels $CompletePathWave, ROIDataAvgSessAll
+		CopyDimLabels $CompletePathWave, ROIDataSEMSessAll
+
+		
 		killwaves ROIDataAvgSess, ROIDataSEMSess
 		////////////////////////////
 	endfor

@@ -14,7 +14,7 @@ Function LoopDataQAAvg()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:Sess6"
+    String FolderNameContains = "root:Sess1_K20231009"
     String WaveNameContains1 = "QA_Norx2_AvgLoco*"
     
  
@@ -56,23 +56,27 @@ Function LoopDataQAAvg()
 			wave tempQA_Avg = $CompletePathWave				//Wave you want to act on
 			
 			/////////////////////////////
+			variable QAAvg_length = dimsize(tempQA_Avg,0)
 			
+			if (QAAvg_length == 365)
+				duplicate/free/o/r=[183][] tempQA_Avg, previousrow
+				InsertPoints 183,1, tempQA_Avg
+				tempQA_Avg[183][] = previousrow[0][q]
+				
+			endif
 			//Concatenate to make average of Session
 			concatenate/np=1 {tempQA_Avg}, QA_Norx2_AvgAll
 			////////////////////////////
 		endfor
 	endfor
 		RemoveNaNsColumns(QA_Norx2_AvgAll)
-		wave QANoNaNs
 	
-	matrixop/o QA_Nor_AvgSess = (averageCols(QANoNaNs^t))^t
-	matrixop/o QA_Nor_SEMSess = (sqrt(varCols(QANoNaNs^t))/sqrt(numrows(QANoNaNs^t)))^t
+	matrixop/o QA_Nor_AvgSess = (averageCols(QA_Norx2_AvgAll^t))^t
+	matrixop/o QA_Nor_SEMSess = (sqrt(varCols(QA_Norx2_AvgAll^t))/sqrt(numrows(QA_Norx2_AvgAll^t)))^t
 	variable delta = dimdelta(tempQA_Avg,0)
 	setscale/P x,0,delta, QA_Nor_AvgSess
 	setscale/P x,0,delta, QA_Nor_AvgSess
 		
-	Killwaves QA_Norx2_AvgAll
-	Rename QANoNaNs, QA_Norx2_AvgAll
 	MoveWave QA_Norx2_AvgAll, root:AllDataLoco:
 	MoveWave QA_Nor_AvgSess, root:AllDataLoco:
 	MoveWave QA_Nor_SEMSess, root:AllDataLoco:
