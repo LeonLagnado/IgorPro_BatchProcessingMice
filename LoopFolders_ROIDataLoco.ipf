@@ -18,9 +18,9 @@ Function GatherROIData()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-	String FolderNameContains = "root:Sess6"
+	String FolderNameContains = "root:Sess7"
     String WaveNameContains1 = "ROIData_oriLoco*"
-    Variable FilterSize = 20, FilterContrast = 0.8, FilterLED = 0, FilterDate = date2secs(2020,02,06)
+    Variable FilterSize = 20, FilterContrast = 1, FilterLED = 0, FilterDate = date2secs(2020,02,06)
     Variable ColumnSize = 3, ColumnContrast = 4, ColumnLED = 2
     
  
@@ -46,10 +46,11 @@ Function GatherROIData()
 //Loop through all the data folders to gather data
 	for(j=0; j<h; j+=1)
 		String Folder = ExperimentFolders[j]
+		variable Mouse = j+1
 		DFREF testdfr = $Folder
 		
 		SetDataFolder Folder
-		AnalysisVIPFlip()
+		//AnalysisHabituation()
 		
 		Variable strDa = strlen(Folder)
 		Variable/g Year = str2num(Folder[strDa-9,strDa-6]), Month = str2num(Folder[strDa-5,strDa-4]), Day = str2num(Folder[strDa-3,strDa-2])
@@ -71,7 +72,7 @@ Function GatherROIData()
 			Variable Contrast = tempROIData[0][ColumnContrast]
 			Variable LED = tempROIData[0][ColumnLED]
 			
-			if(Size == FilterSize && Contrast >= FilterContrast)								//Filter
+			//if(Size == FilterSize && Contrast >= FilterContrast)								//Filter
 				variable l
 				variable ROIDataSize = dimsize(tempROIData,0)
 				
@@ -85,7 +86,7 @@ Function GatherROIData()
 						//Change date in seconds to separate year month and day
 						Deletepoints/M=1 0, 1, tempROI
 						InsertPoints/M=1 0, 3, tempROI
-						tempROI[0][0] =Year
+						tempROI[0][0] =Mouse
 						tempROI[0][1] =Month
 						tempROI[0][2] =Day
 
@@ -100,7 +101,7 @@ Function GatherROIData()
 			NumberOriLoco[dimsize(NumberOriLoco,0)-1] = NumOri
 			
 			
-			endif																										//Filter
+			//endif																										//Filter
 		
 
 		endfor
@@ -108,7 +109,7 @@ Function GatherROIData()
 	endfor
 	
 //Save in a new folder and name file
-	SetDimLabel 1, 0, Year, FilteredROIData
+	SetDimLabel 1, 0, Mouse, FilteredROIData
 	SetDimLabel 1, 1, Month, FilteredROIData
 	SetDimLabel 1, 2, Day, FilteredROIData
 
@@ -116,7 +117,7 @@ Function GatherROIData()
 		NewDataFolder root:AllDataLoco
 	endif
 	MoveWave FilteredROIData, root:AllDataLoco:
-	String FileName = "Size" + num2str(FilterSize) + "Contrast" + num2str(FilterContrast)
+	String FileName = "ROIDataSess"
 	Rename root:AllDataLoco:FilteredROIData, $Filename
 	killvariables Day, Month, Year
 	SetDataFolder root:
