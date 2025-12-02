@@ -1,4 +1,4 @@
-# Readme Igor Analysis Tools
+# Readme Igor Batch Processing Tools
 ## Note
 This repository contains research code that I made and is used internally in my group.  
 It is not a polished or ready-to-use software package, but I am sharing it to provide  
