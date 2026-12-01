@@ -8,7 +8,6 @@
 Function RemoveNaNsColumns(Wave QA)
 Variable i
 Variable nROI = dimsize(QA,1)
-duplicate/o QA, QANoNaNs
 
 
 //For loop going backwards not to change the number of column when deleting one.
@@ -18,7 +17,7 @@ For(i=nROI-1;i>=0;i+=-1)
 	Variable average = mean(Column)
 	
 	if(average == 0 || numtype(average) == 2)
-		deletePoints/M=1 i, 1, QANoNaNs
+		deletePoints/M=1 i, 1, QA
 	endif
 endfor
 END
@@ -27,7 +26,6 @@ END
 Function RemoveNaNsRows(Wave QA)
 Variable i
 Variable nRows = dimsize(QA,0)
-duplicate/o QA, QANoNaNs
 
 //For loop going backwards not to change the number of row when deleting one.
 For(i=nRows-1;i>=0;i+=-1)
@@ -36,7 +34,7 @@ For(i=nRows-1;i>=0;i+=-1)
 	Variable average = mean(row)
 	
 	if(average == 0 || numtype(average) == 2)
-		deletePoints/M=0 i, 1, QANoNaNs
+		deletePoints/M=0 i, 1, QA
 	endif
 endfor
 END
@@ -77,7 +75,7 @@ Function SelectDesensitizing(wave QA, wave AI)
 
 Variable i
 Variable nROI = dimsize(AI, 0)
-Variable threshold = 0.15
+Variable threshold = 0.01
 duplicate/o QA, QADesensitizing
 duplicate/o QA, QASensitizing
 duplicate/o QA, QANonAdapting
@@ -127,5 +125,49 @@ Function NormalizeROIs (wave QA_All, wave avg_time)
 	setscale/P x,0,delta, QANorm_SEMSessX
 	
 	
+	
+END
+
+
+Function SelectThreshold(wave VariableWave, wave AI)
+
+Variable i
+Variable nROI = dimsize(AI, 0)
+Variable threshold = -0.02
+
+for(i=0;i<nROI;i+=1)
+	Variable VarROI = AI[i]
+	if(VarROI > threshold)
+		VariableWave[i] = nan
+	endif
+endfor
+
+END
+
+
+//Remove the NaNs ROIs from two waves including the same number of cells from the corresponding ROIs.
+
+Function RemoveNaNsSameCells(wave QA_Loco, wave QA_NoLoco, wave ROIData_Loco, wave ROIData_NoLoco)
+
+variable i, nROI = dimsize(QA_Loco,1)
+
+for(i=0;i<nROI;i+=1)
+	Duplicate/free/o/r=[i][] ROIData_Loco, thisROI_Loco
+	Variable ROIAvg_Loco = mean(thisROI_Loco)
+	
+	if(numtype(ROIAvg_Loco) == 2)
+		QA_NoLoco[][i] = NaN
+		ROIData_Loco[i][] = NaN
+		ROIData_NoLoco[i][] = NaN
+	endif
+	Duplicate/free/o/r=[i][] ROIData_NoLoco, thisROI_NoLoco
+	Variable ROIAvg_NoLoco = mean(thisROI_NoLoco)
+		
+	if(numtype(ROIAvg_NoLoco) == 2)
+		QA_Loco[][i] = NaN
+		ROIData_Loco[i][] = NaN
+		ROIData_NoLoco[i][] = NaN
+	endif
+endfor
 	
 END

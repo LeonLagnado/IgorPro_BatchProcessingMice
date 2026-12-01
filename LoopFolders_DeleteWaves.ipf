@@ -13,13 +13,14 @@ Function LoopDataDelete()
     make/free/t/n=(numDataFolders) ExperimentFolders
     
 //Name of folders and waves you want to find
-    String FolderNameContains = "root:Sess1"
+    String FolderNameContains = "root:Sess6"
     String WNameC1 = "ExpConditions"
     String WNameC2 = "Loco_ori*"
     String WNameC3 = "QA_Nor_ori*"
     String WNameC4 = "ROIMask_ori*"
-    String WNameC5 = "timewave_ori"
-    String WNameC6 = "timex_ori"
+    String WNameC5 = "timewave_ori*"
+    String WNameC6 = "timex_ori*"
+    String WNameC7 = "trimQA_Nor_ori*"
  
 //Loop through all data folders and save their names  
 	for(i=0; i<numDataFolders; i+=1)
@@ -35,7 +36,7 @@ Function LoopDataDelete()
        	ExperimentFolders[h] = path
        	h+=1
        endif
-  
+  		
 	endfor
 	Deletepoints h, numDataFolders-h, ExperimentFolders
 	Sort/A=1 ExperimentFolders, ExperimentFolders
@@ -60,7 +61,7 @@ Function LoopDataDelete()
 			wave tempQA_Avg = $CompletePathWave				//Wave you want to act on
 			
 			///////////////////////////// Calculation on individual waves
-			if(stringmatch(waveName1, WNameC1)== 0 && stringmatch(waveName1, WNameC2)==0 && stringmatch(waveName1, WNameC3)==0 && stringmatch(waveName1, WNameC4)==0 && stringmatch(waveName1, WNameC5)==0 && stringmatch(waveName1, WNameC6)==0)
+			if(stringmatch(waveName1, WNameC1)== 0 && stringmatch(waveName1, WNameC2)==0 && stringmatch(waveName1, WNameC3)==0 && stringmatch(waveName1, WNameC4)==0 && stringmatch(waveName1, WNameC5)==0 && stringmatch(waveName1, WNameC6)==0 && stringmatch(waveName1, WNameC7)==0)
 				
 				Killwaves tempQA_Avg
 				
